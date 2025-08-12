@@ -17,7 +17,7 @@ const sellerLogin = async (req, res) => {
                 sameSite: process.env.NODE_ENV === "production" ? "none" : "Strict", //helps prevent CSRF attacks
                 maxAge: 7 * 24 * 60 * 60 * 1000 //7days
             });
-            res.status(200).json({ message: "Logib succesful", sucess: true });
+            res.status(200).json({ message: "Login succesful", sucess: true });
         }
     } catch (error) {
         console.log("Error in seller login ", error)

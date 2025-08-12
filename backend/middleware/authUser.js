@@ -10,9 +10,9 @@ const authUser = (req, res, next) => {
         req.user = decoded.id;
         next();
     } catch (error) {
-      //  console.error("Authentication error", error);
+        console.error("Authentication error", error);
         return res.status(401).json({ message: "Unauthorized", success: false })
     }
 }
 
-module.exports = {authUser}
+module.exports = {authUser};

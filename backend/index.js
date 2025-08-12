@@ -7,6 +7,9 @@ const connectCloudinary = require('./config/cloudinary');
 const userRouter = require('./routes/user.routes');
 const sellerRouter = require('./routes/seller.routes');
 const productRouter = require('./routes/product.routes');
+const cartRouter = require('./routes/cart.routes');
+const orderRouter = require('./routes/order.routes');
+const addressRouter = require('./routes/address.routes');
 
 dotenv.config();
 
@@ -25,6 +28,9 @@ app.use(cookieParser());
 app.use('/api/user',userRouter);
 app.use('/api/seller',sellerRouter);
 app.use('/api/product',productRouter);
+app.use('/api/cart',cartRouter);
+app.use('/api/order',orderRouter);
+app.use('/api/address',addressRouter);
 
 app.get('/',(req,res)=>{
     res.send('Home Page')
