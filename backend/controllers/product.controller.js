@@ -1,46 +1,111 @@
-const Product = require("../models/product.model.js");
-const cloudinary = require("cloudinary");
 
-// add products /api/product/add-product
+const Product = require("../models/product.model");
+
 const addProduct = async (req, res) => {
-    try {
-        const { name, description, price, offerPrice, category } = req.body;
-        const images = req.files;
+  try {
 
-        let imageUrl = await Promise.all(
-            images.map(async (item) => {
-                let result = await cloudinary.uploader.upload(item.path, {
-                    resource_type: "image",
-                });
-                return result.secure_url;
-            })
-        );
-        await Product.create({
-            name,
-            description,
-            price,
-            offerPrice,
-            category,
-            image: imageUrl,
-        });
+    const { name, description, price, offerPrice, category } = req.body;
 
-        res.status(200).json({ message: "Product added successfully" });
-    } catch (error) {
-        res
-            .status(500)
-            .json({ message: "inernal server error", error: error.messsage });
+    if (!name || !description || !price || !offerPrice || !category) {
+      return res.status(400).json({
+        success: false,
+        message: "All fields are required",
+      });
     }
+
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Images are required",
+      });
+    }
+
+    // ✅ Extract S3 URLs (already uploaded)
+    const imageUrls = req.files.map(file => file.location);
+
+    const product = await Product.create({
+      name,
+      description,
+      price,
+      offerPrice,
+      category,
+      image: imageUrls, // array of S3 URLs
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Product added successfully",
+      product,
+    });
+
+  } catch (error) {
+    console.error("ADD PRODUCT ERROR 🔥:", error);
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
 };
 
-//get products api/product/list
+
+//get all products
 const getProducts = async (req, res) => {
-    try {
-        const products = await Product.find({}).sort({ createdAr: -1 });
-        res.status(200).json({ products, success: true });
-    } catch (error) {
-        res.status(500).json({ message: "Server error", error: error.messsage });
-    }
+  try {
+    const products = await Product.find().sort({ createdAt: -1 });
+   
+    res.status(200).json({
+      success: true,
+      products,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+      error: error.message,
+    });
+  }
 };
+
+//get inStock products
+
+const getInStockProducts = async (req, res) => {
+  try {
+    const products = await Product.find({ inStock: true}).sort({ createdAt: -1 });
+    products.forEach(element => {
+      console.log(element.name)
+    });
+    res.status(200).json({
+      success: true,
+      products,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+      error: error.message,
+    });
+  }
+};
+
+//update instock producuts
+const updateProductStock = async (req, res) => {
+  try {
+    const { id } = req.body;
+    const { inStock } = req.body;
+    console.log(id);
+    console.log(inStock);
+    await Product.findByIdAndUpdate(id, { inStock:inStock });
+
+    res.status(200).json({
+      success: true,
+      message: "Stock status updated",
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+
 
 //get single product: api/product/id
 const getSingleProduct = async (req, res) => {
@@ -56,22 +121,6 @@ const getSingleProduct = async (req, res) => {
     }
 };
 
-//change stock :/api/product/stock
-const changeStock = async (req, res) => {
-    try {
-        const { id, inStock } = req.body;
-        const product = await Product.findByIdAndUpdate(
-            id,
-            { inStock },
-            { new: true }
-        );
-        if (!product) {
-            res.statusq(404).json({ message: "product not found", success: false });
-        }
-        res.status(200).json({ message: "product updated successfully", success: true });
-    } catch (error) {
-        res.status(500).json({ message: "Server error", error: error.messsage });
-    }
-};
 
-module.exports = { addProduct, getProducts, getSingleProduct, changeStock };
+
+module.exports = { addProduct, getProducts, getSingleProduct,updateProductStock,getInStockProducts };

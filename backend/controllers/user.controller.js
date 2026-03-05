@@ -10,6 +10,9 @@ const registerController = async (req, res) => {
       if (!name || !email || !password) {
          return res.status(400).json({ message: 'All fields are required', success: false });
       }
+      if (name.includes("!@#$%^&*)>?/,")) {
+         return res.status(400).json({ message: 'name should not contain special caractors', success: false });
+      }
 
       const checkUser = await User.findOne({ email });
       if (checkUser) {
@@ -40,13 +43,14 @@ const registerController = async (req, res) => {
       });
    }
    catch (error) {
-      return res.status(500).json({ message: 'server error', err: error, success: false })
+      return res.status(500).json({data:{ msg: 'server error', err: error}, success: false })
    }
 }
 
 //login controller
 
 const loginController = async (req, res) => {
+   try {
    const { email, password } = req.body;
    if (!email || !password) {
       return res.status(400).json({ message: 'All fields are required', success: false });
@@ -76,6 +80,9 @@ const loginController = async (req, res) => {
          email: user.email
       }
    });
+    } catch (error) {
+       return res.status(500).json({data:{ msg: 'server error', err: error}, success: false })
+   }
 }
 
 const logOut = async (req, res) => {

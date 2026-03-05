@@ -4,7 +4,8 @@ const { addAddress, getAddress } = require('../controllers/address.controller');
 const router = express.Router();
 
 router.post("/add",authUser,addAddress);
-router.post("/user",authUser,getAddress);
+router.get("/get",authUser,getAddress);
+
 
 
 module.exports = router;

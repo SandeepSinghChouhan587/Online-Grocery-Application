@@ -1,9 +1,7 @@
+const dotenv = require('dotenv')
+dotenv.config();
 const express = require('express');
 const cors = require('cors');
-const cookieParser = require('cookie-parser');
-const dotenv = require('dotenv')
-const connectDB  = require('./config/connectDB');
-const connectCloudinary = require('./config/cloudinary');
 const userRouter = require('./routes/user.routes');
 const sellerRouter = require('./routes/seller.routes');
 const productRouter = require('./routes/product.routes');
@@ -11,12 +9,13 @@ const cartRouter = require('./routes/cart.routes');
 const orderRouter = require('./routes/order.routes');
 const addressRouter = require('./routes/address.routes');
 
-dotenv.config();
+const cookieParser = require('cookie-parser');
+const connectDB  = require('./config/connectDB');
 
 const app = express();
 
 connectDB();
-connectCloudinary();
+
 
 const allowedOrigins = ['http://localhost:5173']
 
